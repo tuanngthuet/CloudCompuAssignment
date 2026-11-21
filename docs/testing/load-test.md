@@ -36,12 +36,13 @@ Lưu snapshot theo timestamp mỗi15–30s, CloudWatch ECS CPU/memory/PendingTas
 
 ## Bài nghiệm thu platform
 
-`platform.js` cấp100 VU slots (60 đọc +40 ghi), giữ15 phút:24 request đọc/s và2 workflow/s gồm hold-confirm-cancel (6 request ghi/s), tổng30 request/s khi workflow hoàn tất. Yêu cầu100 tài khoản synthetic khác nhau đã xác minh email, đăng nhập trước, còn session ít nhất20 phút; ca mở đăng kí và chưa bắt đầu trong toàn bộ bài đo, capacity đủ và admission tắt. Giữ file private `{session_token,csrf_token,seat_id}` ngoài git; không dùng tài khoản/hồ sơ thật. Việc xác minh không bị bypass trong ứng dụng. Tải queue có bài `booking.js` riêng.
+`platform.js` có hai profile. `PLATFORM_PROFILE=low` cấp 12 VU slot (8 đọc + 4 ghi), chạy 5 phút ở 4 lần đọc/s và 1 workflow/5s. Profile mặc định `target` cấp 100 VU slot (60 đọc + 40 ghi), chạy 15 phút ở 24 lần đọc/s và 2 workflow/s. Khi `PLATFORM_QUEUE_MODE=disabled` (mặc định), ba request hold-confirm-cancel cho mục tiêu 30 RPS của bài gốc. Khi `PLATFORM_QUEUE_MODE=enabled`, mỗi workflow phải join, heartbeat lúc WAITING, chỉ hold với lượt ADMITTED còn hạn, rồi leave; mục tiêu khoảng 5 RPS ở low và 34 RPS ở target nếu được cấp lượt ngay, cộng heartbeat khi phải chờ. Chế độ queue-enabled còn xác nhận `/readyz/queue`. Cần 12 hoặc 100 tài khoản synthetic khác nhau đã xác minh email, đăng nhập trước, session còn thời hạn chạy cộng ít nhất 5 phút; ca mở đăng kí và chưa bắt đầu trong toàn bộ bài đo, capacity đủ. Giữ file private `{session_token,csrf_token,seat_id}` ngoài git; không dùng tài khoản/hồ sơ thật. Bài `booking.js` vẫn đo Admission riêng.
 
 ```bash
 k6 run -e BASE_URL=https://APPROVED_HOST -e SESSION_ID=SYNTHETIC_SESSION \
   -e SESSIONS_FILE=/PRIVATE/synthetic-sessions.json \
+  -e PLATFORM_PROFILE=low -e PLATFORM_QUEUE_MODE=enabled \
   --summary-export=.local/platform-load.json scripts/load/platform.js
 ```
 
-Gate: p95 đọc<500ms, ghi<1s, unexpected errors<1%, dropped iterations=0. Ghi actual RPS và workflow counts: nếu lỗi làm bỏ confirm/cancel thì không được gọi đó là30RPS đã đạt. Warm-up/session preparation tách khỏi15 phút đo;100 slots là mức concurrency cấu hình, không chứng minh100 request luôn đang xử lí đồng thời. Đo thêm saturation/fault cases khi cần. Không chạy k6 trên môi trường phục vụ thật trong lượt implement; chưa có số production được đo.
+Gate: p95 đọc<500ms, p95 ba thao tác booking ghi<1s, unexpected errors<1%, queue timeout=0, dropped iterations=0. Ghi actual RPS, queue wait/latency và workflow counts: nếu lỗi làm bỏ confirm/cancel thì không được gọi đó là RPS mục tiêu đã đạt. Chạy low trước, chỉ đề xuất target sau khi low và AWS health đạt; một HTTP 5xx ở hai phase Business Load làm runner dừng k6. Warm-up/session preparation tách khỏi cửa sổ đo; VU slot là giới hạn cấu hình, không chứng minh từng VU luôn đang xử lí đồng thời. Bài queue-enabled có overhead nên không được gọi là bài 30 RPS nguyên bản.
