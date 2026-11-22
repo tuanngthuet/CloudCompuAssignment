@@ -190,10 +190,17 @@ Thời điểm hết hạn thực của100phiên trải từ **08:38:39.182493 �
 
 SHA-256 ZIP runtime đúng4đường dẫn: `7b335641b91549711631f8bed5b1158c51df6d5091290cd49f22cb1afb5916f2`. Receipt công khai có checksum từng file và mapping4vùng; token, mapping100user chi tiết, master và keybackup vẫn giữ private. Backup/fingerprint/restoreproof trước đó được giữ nguyên, không dùng timestamp đóng gói thay timestamp kiểm DB/restore.
 
-## Điều chỉnh cho video SAT ngày22/11/2026
+## Cấu hình quay demo ngày22/11/2026 — IELTS chính, giữ SAT
 
-Theo yêu cầu cuối chỉ quay SAT, lịch `1a7402d1-a9df-5053-8282-a4ab4d33e813` được gia hạn **close_at đến13:59:27.145195 ngày23/11 (+07)**, trước giờ thi14:14:27 đúng15phút. Chỉ close_at thay đổi; open_at/start_at/end_at/phòng/event/check-in và vé giữ nguyên. IELTS/TSA từng được thao tác trong cửa sổ yêu cầu3ca trước đó, sau khi đổi scope đã hoàn lại close_at20:14:27 ngày21/11; liveHTTP xác nhận cả3lịch lúc16:15 ngày22/11. Snapshot trước/sau và receipt commit giữ private trong `.local/assessment/email-demo-20261122/` để khôi phục đúng giá trị cũ sau quay nếu cần.
+Theo yêu cầu cuối, kịch bản9bước chuyển ca chính sang **Thi IELTS - ca demo**; SAT vẫn giữ mở đăng ký. Chỉ close_at của các lịch sau được gia hạn đến15phút trước giờ thi, các trườngopen_at/start_at/end_at/phòng/event/check-in và vé được giữ nguyên:
 
-Worker đã chuyển10→11, giữ image/APP_ENV, `EMAIL_BACKEND=brevo`; rolloutCOMPLETED/1running/0pending được kiểm16:15 ngày22/11. Trước chuyển:EmailJobPENDING/SENDING/UNKNOWN=0,deliveryPENDING=0,outbox/platformunpublished=0,SQS/DLQ visible/inflight/delayed=0; BrevoaccountHTTP200. Không replaySKIPPED và không gửi thư thử trong thao tác chuẩn bị. Gửi/nhận thư khi quay phải được ghi nhận riêng, không coi bật cấu hình là thư đã vàoInbox.
+| Ca | Lịch | Đóng đăng ký mới, giờViệtNam | Giờ thi23/11/2026 |
+| --- | --- | --- | --- |
+| IELTS |`2719e80f-5c3d-5cb6-8fc9-f99e06557762`|01:59:27.145195 ngày23/11|02:14–04:14 |
+| SAT |`1a7402d1-a9df-5053-8282-a4ab4d33e813`|13:59:27.145195 ngày23/11|14:14–16:14 |
 
-Gia hạn SAT là thay đổi có chủ đích sau mốc backup/restore; không sửa fingerprint/backup21/11 để che khác biệt. Trước lượt chịu tải tiếp phải chốt lại baseline/backup và emaildisabled theo runbook. Gói phiên22/11 đã hết hạn bảo thủ08:38:38 cùng ngày, không dùng gói đó cho video hoặc bài tải mới. [Kịch bản SAT hiện hành](demo-script.md) dùng tài khoản demo đăng nhập bình thường.
+TSA giữ hạnđăngký cũ20:14:27 ngày21/11. Snapshottrước/sau và receiptcommit giữ private trong `.local/assessment/email-demo-20261122/`; chỉ dùng dữ liệu đúngca khi phục hồi sauquay nếu cần. ReadbackIELTS16:19:student475 chưa có véIELTS;staff02(TrươngGiaBảo) đã phâncông;check-inđóng. VéSAT475CONFIRMED vẫn giữ nguyên. [Kịch bản hiện hành](demo-script.md) dùng student475 đặt mớiIELTS → admin01 mởcheck-in → staff02 quét.
+
+Worker10→11, giữ image/APP_ENV, EMAIL_BACKEND=brevo; rolloutCOMPLETED/1running/0pending kiểm16:15 ngày22/11. Trước chuyển:EmailJobPENDING/SENDING/UNKNOWN=0,deliveryPENDING=0,outbox/platformunpublished=0,SQS/DLQ visible/inflight/delayed=0;BrevoaccountHTTP200. Không replaySKIPPED hoặc gửi thư thử trong bước chuẩn bị. Nhận thư khi quay phải kiểm riêngInbox/Spam.
+
+Gia hạn là thay đổi có chủ đích sau mốc backup/restore; không sửa fingerprint/backup21/11 để che khác biệt. Trước lượt chịu tải tiếp phải chốt baseline/backup và emaildisabled theo runbook. Gói phiên22/11 đã hết hạn bảo thủ08:38:38 cùng ngày; video dùng tài khoản demo đăng nhập bình thường.

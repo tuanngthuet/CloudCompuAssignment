@@ -1,44 +1,40 @@
-# B3 — Kịch bản demo trên ca SAT có sẵn
+# B3 — Kịch bản demo trên ca IELTS có sẵn
 
-Theo đúng [B3 trong sprint](../../sprints/ke-hoach-nghiem-thu-4-ngay.md#b3-kiểm-thử-chức-năng-regression-và-demo). Website: https://labseat.id.vn. Chỉ dùng ca và tài khoản B1/B2 có sẵn; không tạo ca demo mới.
+Theo đúng [B3 trong sprint](../../sprints/ke-hoach-nghiem-thu-4-ngay.md#b3-kiểm-thử-chức-năng-regression-và-demo). Website: https://labseat.id.vn. Giữ luồng9bước student → admin/staff check-in, chuyển ca chính từ SAT sang **IELTS** theo yêu cầu. Dùng ca/tài khoản có sẵn, không tạo ca demo mới.
 
 ## Phạm vi hiện hành —22/11/2026
 
-Video/chức năng dùng **chỉ SAT demo có sẵn** theo yêu cầu cuối ngày22/11. Sáu ca `[B2 WEB]` và ca tải Vật lý cũ đã xóa, không quay lại hoặc dùng ảnh cũ như trạng thái hiện tại. Mechanic180suất chỉ phục vụ chịu tải riêng; Mechanic demo68suất giữ nguyên. Lượt SAT của student498 ngày21/11 đã hủy và dọn vé thử sau kiểm, nên ảnh xác nhận chỉ là receipt lịch sử của lượt đó, không phải vé còn hoạt động để quét.
+Quay **Thi IELTS - ca demo**. SAT vẫn giữ mở đăng ký theo yêu cầu trước, nhưng video này chọn IELTS. Các ca tải riêng hoặc ca thử đã thu hồi không dùng trong video.
 
 ## 1. Dữ liệu và chuẩn bị
 
-- Ca: **Kì thi SAT - Ca demo**, lịch `1a7402d1-a9df-5053-8282-a4ab4d33e813`, 14:14–16:14 ngày 23/11/2026, giờ Việt Nam. Đọc lại trạng thái/giờ thực tế khi quay; hạn đăng ký đã được gia hạn trên AWS đến **13:59:27 ngày23/11/2026**, sớm hơn giờ thi15phút. Chỉ SAT được gia hạn; IELTS/TSA giữ lại hạn cũ theo yêu cầu cuối.
-- Student475 đã có vé CONFIRMED, phòng **72A+72B (A2-411)**; dùng mật khẩu riêng bạn đã chọn sau reset, không dùng mật khẩu fixture cũ. Không hủy vé này chỉ để dựng lại cảnh.
-- **Quay trọn luồng đặt vé mới: dùng student476.** Kiểm read-only trên production lúc16:13 ngày22/11 ghi chỉ có vé CANCELLED, chưa có vé active cho lịch SAT này. Có thể giữ rồi hủy giữ để quay realtime, sau đó giữ/xác nhận mới và quét đúng QR của student476. Kiểm lại trước lúc quay vì người dùng có thể thao tác sau mốc này. **Không chọn student477**: tài khoản này đã CHECKED_IN trên lịch SAT, không dùng để dựng cảnh quét lần đầu. Nếu quay vé student475 có sẵn, phải ghi rõ đó là vé đã CONFIRMED từ trước, không ghép với cảnh đặt mới của student476.
-- Student476 dùng bài giữ rồi hủy **giữ chỗ**, không phải hủy ca. Browser quan sát dùng tài khoản khác, hai context độc lập.
-- Staff04 **Dương Tú Anh** đã được phân công lịch SAT đầu tiên. Admin01 dùng quản trị, mở/đóng check-in và CSV. Credentials riêng ở bộ tài khoản private B1/B2 mà người dùng đã có; không quay mật khẩu/file này.
-- Điện thoại iPhone XR/Safari: ghi phiên bản OS/browser thực tế. Quét bằng nút **Quét QR trong LABSEAT**, không dùng ứng dụng Camera ngoài website để thay bài kiểm.
-- Theo yêu cầu quay ngày22/11, email đã chuyển worker sang `labseat-lab-worker:11`, `EMAIL_BACKEND=brevo`, giữ nguyên image/APP_ENV. Hàng chờ/DBemail đã drain trước chuyển; preflight BrevoHTTP200. Đã kiểm16:15 ngày22/11:rolloutCOMPLETED,1running/0pending; sẵn sàng gửi qua Brevo khi người quay thao tác. Không có thư thử được gửi trong bước chuẩn bị này; người quay chủ động bấm gửi lại vé hoặc đặt mới bằng inbox do mình kiểm soát. Các thư thử B3 tính trong tổng giới hạn20thư của sprint.
-
-### Chọn cảnh quay SAT ngày22/11
-
-- **Video đầy đủ:** student476 đăng nhập → chọn SAT → giữ/hủy giữ và realtime ở browser thứhai → giữ/xác nhận mới → mở QR476 → staff04 quét/xác nhận/quét lại → student476 và admin kiểm vé/CSV. Không cần tạo event/user mới.
-- **Cảnh email/vé sẵn có:** student475 hiện có một vé CONFIRMED tại72A+72B(A2-411), chưa check-in. Bạn có thể đăng nhập bằng mật khẩu tự chọn, mở vé và chủ động “Gửi lại email vé”, kiểm Inbox/Spam; sau đó staff04 quét chính QR475 nếu chọn đây là vé demo. Không hủy vé chỉ để dựng cảnh đặt từ đầu, và không ghép QR475 vào mạch quay student476.
-- Nếu quay email cho vé mới của student476, trước hết tài khoản phải có email đã xác minh thuộc inbox bạn kiểm soát; email synthetic mặc định không dùng làm bằng chứng Inbox. Tài khoản staff dùng `b1-b1b2-20261117a-staff04`; admin dùng admin01 của cùng batch; mật khẩu lấy ở fileprivate tài khoản, không quay/chia sẻ trong video.
+- Ca: **Thi IELTS - ca demo**, lịch `2719e80f-5c3d-5cb6-8fc9-f99e06557762`, phòng sơ đồ `4f800ad3-ea01-5385-a67a-7f8ef8d243be`. Giờ thi **02:14–04:14 ngày23/11/2026**, giờ Việt Nam; đăng ký mở đến **01:59:27 ngày23/11/2026**, trước giờ thi15phút. Chỉ close_at được gia hạn, không đổi giờ thi/phòng/sơ đồ/vé.
+- Dùng **student475** đăng nhập bằng mật khẩu riêng bạn đã chọn sau reset. Readbackproduction16:19 ngày22/11: student475 chưa có vé IELTS, nên có thể quay giữ/xác nhận mới từ đầu. Vé SATCONFIRMED có sẵn của student475 được giữ nguyên, không hủy để quay IELTS. Kiểm lại trạng thái trước khi quay nếu đã có người thao tác sau mốc trên.
+- **student476** dùng trình duyệt thứhai để quan sát realtime hoặc quay giữ rồi hủy **giữ chỗ**, không phải hủy ca thi. Chọn cùng ca IELTS; hai context/tài khoản độc lập. Nếu quay đặt vé chính bằng tài khoản khác, toàn bộ QR/check-in/CSV phải theo đúng tài khoản đó.
+- StaffIELTS: **staff02 — Trương Gia Bảo**, tài khoản `b1-b1b2-20261117a-staff02`, đã được phân công đúng lịch. **Admin01** dùng quản trị/mở check-in/CSV. Không dùng staff04 của SAT để quét IELTS. Credentials ở bộ tài khoảnprivate B1/B2; không quay mật khẩu/filecredentials.
+- Điện thoại iPhoneXR/Safari: ghi phiên bản OS/browser thực tế; quét bằng nút **Quét QR trong LABSEAT**, không dùng ứng dụng Camera ngoài website thay cho bước kiểm.
+- Email Brevo đã bật: worker11, rolloutCOMPLETED/1running/0pending kiểm16:15 ngày22/11; không có thư thử được gửi trong bước chuẩn bị. Student475 dùng inbox đã xác minh do bạn kiểm soát, xác nhận Inbox/Spam sau đặt vé hoặc gửi lại vé. Các thư thử B3 tính trong tổng hạn mức20thư của sprint. Không coi bật backend hoặc provideraccepted là bằng chứng thư đã vàoInbox.
+- Readback16:19: check-inIELTS đang **đóng**; admin sẽ chủ động mở ở bước4 và trả về trạng thái ban đầu sau quay.
 
 ## 2. Video B3 do người dùng cung cấp: student → admin/staff check-in
 
 | Bước | Thao tác | Kết quả cần thấy |
 | --- | --- | --- |
-| 1 | Student đăng nhập, mở SAT, đối chiếu lịch/poster/sơ đồ và chọn phòng còn chỗ. | Đúng ca/phòng, hiển thị khả dụng. Nếu xuất hiện admission/hàng chờ thì quay cả bước được cấp lượt. |
+| 1 | Student đăng nhập, mở IELTS, đối chiếu lịch/poster/sơ đồ và chọn phòng còn chỗ. | Đúng ca/phòng, hiển thị khả dụng. Nếu xuất hiện admission/hàng chờ thì quay cả bước được cấp lượt. |
 | 2 | Giữ suất; browser độc lập quan sát cùng ca. | Có thời hạn giữ; số chỗ trên browser kia cập nhật không reload. Có thể dùng student476 để quay hủy giữ và trả chỗ ở clip riêng. |
-| 3 | Xác nhận đăng ký, mở vé của đúng student đó. | Vé CONFIRMED, ca/lịch/phòng khớp; có QR trên website. Nếu chỉ quay vé student475 đang có thì không nhận cảnh đó là đã quay đặt vé từ đầu. |
-| 4 | Admin ghi cấu hình check-in ban đầu, chọn đúng SAT. Chủ động mở check-in để demo trước giờ thi. | Trạng thái mở đúng lịch; không sửa ngày ca hoặc sơ đồ/sức chứa. |
-| 5 | Staff04 trên điện thoại chọn SAT → Quét QR → cấp quyền camera → quét vé trên laptop. | Camera thật mở; tra đúng thông tin vé, chưa tự check-in. |
+| 3 | Xác nhận đăng ký, mở vé của đúng student đó. | Vé CONFIRMED, ca/lịch/phòng khớp; có QR trên website; khi quay email thì mở thưIELTS vừa nhận và đối chiếu cùng vé, ca/phòng, Inbox/Spam. Vé mới phải thuộc IELTS và đúng student475 đang quay; không dùng vé SAT có sẵn. |
+| 4 | Admin ghi cấu hình check-in ban đầu, chọn đúng IELTS. Chủ động mở check-in để demo trước giờ thi. | Trạng thái mở đúng lịch; không sửa ngày ca hoặc sơ đồ/sức chứa. |
+| 5 | Staff02 trên điện thoại chọn IELTS → Quét QR → cấp quyền camera → quét vé trên laptop. | Camera thật mở; tra đúng thông tin vé, chưa tự check-in. |
 | 6 | Đối chiếu rồi bấm Xác nhận check-in một lần. | Thành công; vé chuyển CHECKED_IN. |
 | 7 | Quét lại cùng QR trong LABSEAT. | Báo đã check-in, không tạo lượt mới. |
 | 8 | Student tải lại vé; admin mở đúng lịch trong Danh sách đăng kí và Xuất CSV. | Vé/dòng CSV đúng trạng thái/phòng/tài khoản. Che thông tin người khác khi quay. |
-| 9 | Admin trả lại cấu hình check-in như trước khi quay. | Đối chiếu đã phục hồi. Readback16:13 ngày22/11 đang mở, chế độ tự đóng theo end_at; ưu tiên baseline thực tế vừa ghi, không tự trả về đóng nếu ban đầu đang mở. |
+| 9 | Admin trả lại cấu hình check-in như trước khi quay. | Đối chiếu đã phục hồi. Readback16:19 ngày22/11 đang đóng, chế độ tự đóng theo end_at; ưu tiên baseline thực tế vừa ghi trước khi quay. |
 
 Giữ lỗi và kết quả thực tế nếu xảy ra; không cắt dựng thành thành công. Bản nộp che mật khẩu, CCCD, link auth và QR còn hiệu lực. Không có thời lượng video hoặc số ảnh bắt buộc được mục B3 quy định.
 
 ## 3. Ảnh người dùng đã cung cấp
+
+Các ảnh/bài kiểm SAT bên dưới là bằng chứng lịch sử, không đổi nhãn thành IELTS. Video mới phải ghi ca IELTS thực tế.
 
 1. **Thư xác nhận SAT có QR và nhãn Inbox**: chứng minh thư vé hiển thị đúng ca/lịch/phòng/QR. Bản gốc có QR còn hiệu lực giữ private; bản dẫn xuất đã che QR/mã đăng ký được thêm vào report theo yêu cầu người dùng. Không thay đổi bản gốc.
 2. [Reset thành công](../../../evidence/assessment/20261119T034356Z-b3-functional/screenshots/password-reset-success.png): trang ghi “Đã đặt lại mật khẩu. Đăng nhập để tiếp tục.” Không có mật khẩu hoặc URL auth trong khung ảnh.
