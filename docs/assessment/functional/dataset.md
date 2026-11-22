@@ -189,3 +189,11 @@ Kiểm lại trực tiếpHTTPS production từ02:00:43 đến02:02:06 giờVN:1
 Thời điểm hết hạn thực của100phiên trải từ **08:38:39.182493 đến08:40:14.112456 ngày22/11 (+07:00)**; hạn bảo thủ cả gói là **08:38:38.182493**, sớm hơn phiên đầu1giây. Không nhận phiên còn dùng được sau hạn này.
 
 SHA-256 ZIP runtime đúng4đường dẫn: `7b335641b91549711631f8bed5b1158c51df6d5091290cd49f22cb1afb5916f2`. Receipt công khai có checksum từng file và mapping4vùng; token, mapping100user chi tiết, master và keybackup vẫn giữ private. Backup/fingerprint/restoreproof trước đó được giữ nguyên, không dùng timestamp đóng gói thay timestamp kiểm DB/restore.
+
+## Điều chỉnh cho video SAT ngày22/11/2026
+
+Theo yêu cầu cuối chỉ quay SAT, lịch `1a7402d1-a9df-5053-8282-a4ab4d33e813` được gia hạn **close_at đến13:59:27.145195 ngày23/11 (+07)**, trước giờ thi14:14:27 đúng15phút. Chỉ close_at thay đổi; open_at/start_at/end_at/phòng/event/check-in và vé giữ nguyên. IELTS/TSA từng được thao tác trong cửa sổ yêu cầu3ca trước đó, sau khi đổi scope đã hoàn lại close_at20:14:27 ngày21/11; liveHTTP xác nhận cả3lịch lúc16:15 ngày22/11. Snapshot trước/sau và receipt commit giữ private trong `.local/assessment/email-demo-20261122/` để khôi phục đúng giá trị cũ sau quay nếu cần.
+
+Worker đã chuyển10→11, giữ image/APP_ENV, `EMAIL_BACKEND=brevo`; rolloutCOMPLETED/1running/0pending được kiểm16:15 ngày22/11. Trước chuyển:EmailJobPENDING/SENDING/UNKNOWN=0,deliveryPENDING=0,outbox/platformunpublished=0,SQS/DLQ visible/inflight/delayed=0; BrevoaccountHTTP200. Không replaySKIPPED và không gửi thư thử trong thao tác chuẩn bị. Gửi/nhận thư khi quay phải được ghi nhận riêng, không coi bật cấu hình là thư đã vàoInbox.
+
+Gia hạn SAT là thay đổi có chủ đích sau mốc backup/restore; không sửa fingerprint/backup21/11 để che khác biệt. Trước lượt chịu tải tiếp phải chốt lại baseline/backup và emaildisabled theo runbook. Gói phiên22/11 đã hết hạn bảo thủ08:38:38 cùng ngày, không dùng gói đó cho video hoặc bài tải mới. [Kịch bản SAT hiện hành](demo-script.md) dùng tài khoản demo đăng nhập bình thường.
